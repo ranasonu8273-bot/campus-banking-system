@@ -1,0 +1,26 @@
+CREATE DATABASE IF NOT EXISTS campus_banking;
+USE campus_banking;
+CREATE TABLE IF NOT EXISTS users(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, full_name VARCHAR(100) NOT NULL,
+ email VARCHAR(150) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS accounts(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, user_id BIGINT NOT NULL,
+ account_number VARCHAR(30) NOT NULL UNIQUE,
+ account_type ENUM('SAVINGS','CURRENT') NOT NULL,
+ balance DECIMAL(14,2) NOT NULL DEFAULT 0.00,
+ status ENUM('ACTIVE','BLOCKED','CLOSED') NOT NULL DEFAULT 'ACTIVE',
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_accounts_user FOREIGN KEY(user_id) REFERENCES users(id),
+ CONSTRAINT chk_balance CHECK(balance>=0)
+);
+CREATE TABLE IF NOT EXISTS transactions(
+ id BIGINT PRIMARY KEY AUTO_INCREMENT, account_id BIGINT NOT NULL,
+ transaction_type ENUM('DEPOSIT','WITHDRAWAL','TRANSFER_IN','TRANSFER_OUT') NOT NULL,
+ amount DECIMAL(14,2) NOT NULL, description VARCHAR(255),
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ CONSTRAINT fk_transactions_account FOREIGN KEY(account_id) REFERENCES accounts(id),
+ CONSTRAINT chk_amount CHECK(amount>0)
+);
+CREATE INDEX idx_transactions_account_date ON transactions(account_id,created_at);
