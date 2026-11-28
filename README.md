@@ -1,33 +1,58 @@
-# Campus Banking System (Java Swing + JDBC + MySQL)
+# Campus Banking System
 
-A student project demonstrating OOP, collections, exception handling, concurrency, and database integration through JDBC.
+Java Swing desktop banking prototype using Java 17, JDBC, MySQL 8+ and Maven.
 
 ## Features
-- Create customer and savings/current account
-- Deposit and withdraw money with validation
-- Check balance and view recent transactions
-- JDBC with prepared statements and database transactions
-- Swing GUI; database work runs through `SwingWorker`
-- Abstract `Account` class, `SavingsAccount` and `CurrentAccount` inheritance, `BankOperations` interface
-- Custom `BankException`, generic `List<String>` transaction history, and synchronized money operations
+- Customer registration and sign-in
+- Savings and Current demo accounts
+- Dashboard with balance and account details
+- Deposit, withdrawal and inter-account transfer
+- Recent transaction history
+- Prepared statements, relational constraints and JDBC transactions
 
 ## Requirements
-- JDK 17+
-- Maven 3.8+
-- MySQL 8+
+JDK 17+, MySQL 8+, Maven 3.8+.
 
 ## Setup
-1. Start MySQL.
-2. Run `src/main/resources/schema.sql` using MySQL Workbench or the MySQL CLI.
-3. Configure `BANK_DB_URL`, `BANK_DB_USER`, and `BANK_DB_PASSWORD` environment variables as needed. Defaults: `jdbc:mysql://localhost:3306/banking_system`, user `root`, empty password.
-4. From the project root, run `mvn clean package` and `mvn exec:java -Dexec.mainClass=com.banking.BankingApp`.
+1. Run `database/schema.sql` in MySQL Workbench or with `mysql -u root -p < database/schema.sql`.
+2. Set `CAMPUS_DB_USER`, `CAMPUS_DB_PASSWORD`, and optionally `CAMPUS_DB_URL`. Defaults in Database.java are for local coursework only.
+3. Build: `mvn clean compile`
+4. Run: `mvn exec:java`
+5. Register two demo accounts to test transfers.
+
+## Project structure
+```
+src/main/java/com/campusbank/
+  Main.java
+  db/Database.java
+  model/Account.java, TransactionRecord.java
+  dao/UserDao.java, AccountDao.java, TransactionDao.java
+  service/BankingService.java
+  ui/Ui.java, LoginFrame.java, RegisterFrame.java, DashboardFrame.java
+database/schema.sql
+docs/ARCHITECTURE.md
+docs/TESTING.md
+pom.xml
+```
 
 ## Database design
-- `customers(customer_id PK, full_name, email, phone, created_at)`
-- `accounts(account_no PK, customer_id FK, account_type, balance, created_at)`
-- `transactions(transaction_id PK, account_no FK, transaction_type, amount, note, created_at)`
+- users 1-to-many accounts
+- accounts 1-to-many transactions
+- Primary and foreign keys enforce relationships; DECIMAL(14,2) stores currency; CHECK constraints reject invalid values.
 
-One customer can own multiple accounts; each account can have multiple transaction records.
+## Testing
+Follow docs/TESTING.md. Test duplicate registration, invalid login, deposit, withdrawal, insufficient funds, transfers and database failure.
 
-## Educational scope
-This is a classroom demo, not production banking software. It does not implement login/authentication, encryption, audit-grade security, interest calculations, or real bank integrations. Do not use real customer data.
+## Academic limitations and security
+This is a classroom demonstration, not a production banking application. Use dummy data only, never real funds. The included salted SHA-256 password demonstration is not a production password-hashing scheme; replace it with Argon2id, bcrypt or PBKDF2 and obtain a security review before any real deployment. Do not commit real credentials.
+
+## Team
+Sonu Chaudhary • Deepanshu • Pawan Kumar • Bhavya Rathore
+
+## Review 2 rubric alignment
+- Code quality: layered packages, OOP, prepared statements and exception handling.
+- Database: relational tables, primary/foreign keys, checks and index.
+- UI/UX: Swing forms, dashboard hierarchy, action buttons and transaction table.
+- Extra effort: fund transfer, paired ledger entries, row locking and rollback.
+
+This is the Java GUI Swing edition; Servlet implementation belongs to a separate Java Web rubric unless your instructor specifically requires both.
